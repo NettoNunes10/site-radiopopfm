@@ -818,7 +818,7 @@
               <input type="date" id="dateInput" class="btn btn-secondary">
               <button class="btn btn-primary" id="generateBtn" onclick="generate()">
                 <ion-icon name="flash-outline"></ion-icon>
-                <span>Gerar Noticias</span>
+                <span>Gerar Notícias</span>
               </button>
             </div>
           </div>
@@ -829,6 +829,11 @@
                 <span id="statusLabel" style="font-size: 0.875rem; color: var(--text-light); font-weight: 500;">Pronto para edição.</span>
               </div>
                 <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                  <button class="btn btn-secondary" id="newsInstructionsBtn" onclick="openNewsInstructionsModal()" title="Gerenciar instruções enviadas ao Google Gemini">
+                    <ion-icon name="sparkles-outline"></ion-icon>
+                    <span>Instruções IA</span>
+                    <span id="newsInstructionsCustomDot" style="display: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent);" title="Instruções personalizadas ativas"></span>
+                  </button>
                   <button class="btn btn-secondary" onclick="exportNewsJSON()" title="Exportar JSON">
                     <ion-icon name="download-outline"></ion-icon> Exportar
                   </button>
@@ -854,16 +859,6 @@
                   <div class="input-field"><label>Notícia 1</label><textarea id="nacional-1" placeholder="Texto da notícia..."></textarea></div>
                   <div class="input-field"><label>Notícia 2</label><textarea id="nacional-2" placeholder="Texto da notícia..."></textarea></div>
                   <div class="input-field"><label>Notícia 3</label><textarea id="nacional-3" placeholder="Texto da notícia..."></textarea></div>
-                </div>
-              </div>
-
-              <!-- Itapeva -->
-              <div class="section-group">
-                <h4><ion-icon name="pin-outline" style="color: var(--accent);"></ion-icon> Regional: Itapeva</h4>
-                <div class="news-inputs">
-                  <div class="input-field"><label>Notícia 1</label><textarea id="itapeva-1" placeholder="Texto da notícia..."></textarea></div>
-                  <div class="input-field"><label>Notícia 2</label><textarea id="itapeva-2" placeholder="Texto da notícia..."></textarea></div>
-                  <div class="input-field"><label>Notícia 3</label><textarea id="itapeva-3" placeholder="Texto da notícia..."></textarea></div>
                 </div>
               </div>
 
@@ -1122,6 +1117,59 @@
     </div>
   </div>
 
+  <!-- Modal: Instruções do Gerador de Notícias (IA) -->
+  <div id="newsInstructionsModal" class="modal-overlay">
+    <div class="modal" style="max-width: 860px;">
+      <div class="modal-header">
+        <div style="display: flex; align-items: center; gap: 10px; flex-wrap: wrap;">
+          <h3 style="margin: 0;">Instruções e Modelo IA</h3>
+          <span id="newsInstructionsBadge" class="status-tag archived">Padrão</span>
+        </div>
+        <button onclick="closeModal('newsInstructionsModal')" style="background: none; border: none; font-size: 24px; cursor: pointer;"><ion-icon name="close"></ion-icon></button>
+      </div>
+      <div class="modal-body">
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; padding: 12px 14px; border-radius: 10px; font-size: 0.8125rem; line-height: 1.5; margin-bottom: 16px; display: flex; gap: 10px; align-items: flex-start;">
+          <ion-icon name="information-circle-outline" style="font-size: 20px; flex-shrink: 0; margin-top: 1px;"></ion-icon>
+          <div>
+            Estas instruções são enviadas à IA sempre que você gerar notícias. O formato de resposta JSON (<strong>Nacional</strong> e <strong>Itapetininga</strong>) e a <strong>data de exibição</strong> selecionada são enviados automaticamente pelo sistema.
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="newsModelSelect">Modelo de IA (Tier Gratuito)</label>
+          <select id="newsModelSelect">
+            <option value="">Automático — Gemini 3.8 Flash (com fallback automático)</option>
+            <option value="gemini-3.8-flash">Google Gemini 3.8 Flash (Mais inteligente • Grátis)</option>
+            <option value="gemini-3.6-flash">Google Gemini 3.6 Flash (Rápido • Grátis)</option>
+            <option value="gemini-3.5-flash-lite">Google Gemini 3.5 Flash-Lite (Mais leve / maior cota • Grátis)</option>
+            <option value="groq:llama-3.3-70b-versatile" id="newsModelGroqOption">Groq — Llama 3.3 70B Versatile (Grátis • requer GROQ_API_KEY)</option>
+          </select>
+          <div id="newsModelHint" style="font-size: 0.75rem; color: var(--text-light); margin-top: 6px;">
+            Se o modelo escolhido atingir o limite gratuito, o sistema tenta automaticamente os próximos modelos disponíveis.
+          </div>
+        </div>
+        <div class="form-group" style="margin-bottom: 8px;">
+          <label for="newsInstructionsTextarea">Prompt de Instruções</label>
+          <textarea id="newsInstructionsTextarea" oninput="updateNewsInstructionsMeta()" style="width: 100%; min-height: 320px; padding: 14px; border: 1px solid var(--border); border-radius: 10px; font-family: 'Inter', system-ui, sans-serif; font-size: 0.875rem; line-height: 1.55; resize: vertical; color: var(--text-main);" placeholder="Carregando instruções..."></textarea>
+        </div>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; font-size: 0.75rem; color: var(--text-light);">
+          <span id="newsInstructionsUpdated">Usando instruções padrão do sistema.</span>
+          <span id="newsInstructionsCounter">0 caracteres</span>
+        </div>
+      </div>
+      <div class="modal-footer" style="justify-content: space-between; flex-wrap: wrap;">
+        <button class="btn btn-secondary" id="resetNewsInstructionsBtn" onclick="resetNewsInstructions()" style="color: #dc2626;">
+          <ion-icon name="refresh-outline"></ion-icon> Restaurar Padrão
+        </button>
+        <div style="display: flex; gap: 12px;">
+          <button class="btn btn-secondary" onclick="closeModal('newsInstructionsModal')">Cancelar</button>
+          <button class="btn btn-primary" id="saveNewsInstructionsBtn" onclick="saveNewsInstructions()">
+            <ion-icon name="save-outline"></ion-icon> Salvar Instruções
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Toast -->
   <div id="toast" class="toast">
     <div id="toastIcon"></div>
@@ -1130,10 +1178,10 @@
 
   <script>
     const API_URL = '/api/generate';
-    const sections = ['nacional', 'itapeva', 'itapetininga'];
+    const NEWS_INSTRUCTIONS_URL = '/api/news-instructions';
+    const sections = ['nacional', 'itapetininga'];
     const sectionLabels = {
       nacional: 'Nacional',
-      itapeva: 'Regional: Itapeva',
       itapetininga: 'Regional: Itapetininga'
     };
 
@@ -1221,6 +1269,7 @@
           initDate();
           startStatusPolling();
           setupMusic();
+          loadNewsInstructions();
           
           const lastTab = localStorage.getItem('admin_last_tab') || 'dashboard';
           showTab(lastTab);
@@ -1307,10 +1356,214 @@
       logCont.scrollTop = logCont.scrollHeight;
     }
 
-    document.querySelectorAll('textarea').forEach(el => {
+    document.querySelectorAll('#tab-news .news-inputs textarea').forEach(el => {
       el.addEventListener('input', saveState);
     });
     document.getElementById('dateInput').addEventListener('change', saveState);
+
+    // --- NEWS INSTRUCTIONS MANAGER ---
+    let newsInstructionsState = {
+      instructions: '',
+      defaultInstructions: '',
+      model: '',
+      defaultModel: 'gemini-3.8-flash',
+      hasGroqKey: false,
+      isCustom: false,
+      updatedAt: null
+    };
+
+    function updateNewsInstructionsIndicator() {
+      const dot = document.getElementById('newsInstructionsCustomDot');
+      const badge = document.getElementById('newsInstructionsBadge');
+      const updatedEl = document.getElementById('newsInstructionsUpdated');
+      const groqOpt = document.getElementById('newsModelGroqOption');
+      const hintEl = document.getElementById('newsModelHint');
+
+      if (dot) {
+        dot.style.display = newsInstructionsState.isCustom ? 'inline-block' : 'none';
+      }
+      if (badge) {
+        badge.textContent = newsInstructionsState.isCustom ? 'Personalizado' : 'Padrão';
+        badge.className = `status-tag ${newsInstructionsState.isCustom ? 'active' : 'archived'}`;
+      }
+      if (groqOpt) {
+        groqOpt.textContent = newsInstructionsState.hasGroqKey
+          ? 'Groq — Llama 3.3 70B Versatile (Grátis • ativo)'
+          : 'Groq — Llama 3.3 70B Versatile (Grátis • configure GROQ_API_KEY no Cloudflare)';
+      }
+      if (hintEl) {
+        hintEl.textContent = newsInstructionsState.hasGroqKey
+          ? 'Fallback automático ativo: Google Gemini (3.8 Flash → 3.6 Flash → 3.5 Flash-Lite) + Groq (Llama 3.3 70B).'
+          : 'Fallback automático ativo: Google Gemini (3.8 Flash → 3.6 Flash → 3.5 Flash-Lite). Opcionalmente adicione GROQ_API_KEY no Cloudflare para fallback extra gratuito.';
+      }
+      if (updatedEl) {
+        if (newsInstructionsState.isCustom && newsInstructionsState.updatedAt) {
+          const dt = new Date(newsInstructionsState.updatedAt);
+          updatedEl.textContent = `Personalizado • Última atualização em ${dt.toLocaleString('pt-BR')}`;
+        } else if (newsInstructionsState.isCustom) {
+          updatedEl.textContent = 'Usando configuração personalizada.';
+        } else {
+          updatedEl.textContent = 'Usando instruções padrão do sistema.';
+        }
+      }
+    }
+
+    function updateNewsInstructionsMeta() {
+      const textarea = document.getElementById('newsInstructionsTextarea');
+      const counter = document.getElementById('newsInstructionsCounter');
+      if (!textarea || !counter) return;
+      const len = textarea.value.length;
+      counter.textContent = `${len} caracteres`;
+    }
+
+    async function loadNewsInstructions() {
+      const password = sessionStorage.getItem('newsmaker_password');
+      if (!password) return null;
+
+      try {
+        const res = await fetch(NEWS_INSTRUCTIONS_URL, {
+          headers: { 'Authorization': `Bearer ${password}` }
+        });
+        if (!res.ok) throw new Error('Falha ao carregar instruções');
+        const data = await res.json();
+        newsInstructionsState = {
+          instructions: data.instructions || '',
+          defaultInstructions: data.defaultInstructions || '',
+          model: data.model || '',
+          defaultModel: data.defaultModel || 'gemini-3.8-flash',
+          hasGroqKey: !!data.hasGroqKey,
+          isCustom: !!data.isCustom,
+          updatedAt: data.updatedAt || null
+        };
+        updateNewsInstructionsIndicator();
+        return newsInstructionsState;
+      } catch (err) {
+        console.error('Erro ao carregar instruções da IA:', err);
+        return null;
+      }
+    }
+
+    async function openNewsInstructionsModal() {
+      const textarea = document.getElementById('newsInstructionsTextarea');
+      const modelSelect = document.getElementById('newsModelSelect');
+      if (textarea) {
+        textarea.disabled = true;
+        textarea.value = 'Carregando instruções...';
+      }
+      if (modelSelect) modelSelect.disabled = true;
+      openModal('newsInstructionsModal');
+
+      const state = await loadNewsInstructions();
+      if (textarea) {
+        textarea.disabled = false;
+        if (state) {
+          textarea.value = state.instructions;
+          updateNewsInstructionsMeta();
+        } else {
+          textarea.value = '';
+          showToast('Erro ao carregar instruções da IA.', 'error');
+        }
+      }
+      if (modelSelect) {
+        modelSelect.disabled = false;
+        modelSelect.value = state?.model || '';
+      }
+    }
+
+    async function saveNewsInstructions() {
+      const password = sessionStorage.getItem('newsmaker_password');
+      if (!password) { location.reload(); return; }
+
+      const textarea = document.getElementById('newsInstructionsTextarea');
+      const modelSelect = document.getElementById('newsModelSelect');
+      const btn = document.getElementById('saveNewsInstructionsBtn');
+      const instructions = (textarea?.value || '').trim();
+      const model = (modelSelect?.value || '').trim();
+
+      if (!instructions) {
+        showToast('As instruções não podem ficar vazias.', 'error');
+        return;
+      }
+
+      if (model.startsWith('groq:') && !newsInstructionsState.hasGroqKey) {
+        showToast('Configure GROQ_API_KEY no Cloudflare antes de selecionar a Groq.', 'error');
+        return;
+      }
+
+      btn.disabled = true;
+      btn.innerHTML = '<ion-icon name="sync-outline" class="spin"></ion-icon> Salvando...';
+
+      try {
+        const res = await fetch(NEWS_INSTRUCTIONS_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${password}`
+          },
+          body: JSON.stringify({ instructions, model })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Erro ao salvar instruções');
+
+        newsInstructionsState = {
+          instructions: data.instructions,
+          defaultInstructions: data.defaultInstructions || newsInstructionsState.defaultInstructions,
+          model: data.model || '',
+          defaultModel: data.defaultModel || newsInstructionsState.defaultModel,
+          hasGroqKey: typeof data.hasGroqKey === 'boolean' ? data.hasGroqKey : newsInstructionsState.hasGroqKey,
+          isCustom: !!data.isCustom,
+          updatedAt: data.updatedAt || new Date().toISOString()
+        };
+        updateNewsInstructionsIndicator();
+        showToast('Instruções da IA salvas com sucesso!', 'success');
+        closeModal('newsInstructionsModal');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '<ion-icon name="save-outline"></ion-icon> Salvar Instruções';
+      }
+    }
+
+    async function resetNewsInstructions() {
+      if (!confirm('Restaurar as instruções e o modelo padrão do sistema? Suas alterações personalizadas serão apagadas.')) return;
+
+      const password = sessionStorage.getItem('newsmaker_password');
+      if (!password) { location.reload(); return; }
+
+      const btn = document.getElementById('resetNewsInstructionsBtn');
+      const textarea = document.getElementById('newsInstructionsTextarea');
+      const modelSelect = document.getElementById('newsModelSelect');
+      btn.disabled = true;
+
+      try {
+        const res = await fetch(NEWS_INSTRUCTIONS_URL, {
+          method: 'DELETE',
+          headers: { 'Authorization': `Bearer ${password}` }
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Erro ao restaurar padrão');
+
+        newsInstructionsState = {
+          instructions: data.instructions,
+          defaultInstructions: data.defaultInstructions,
+          model: '',
+          defaultModel: data.defaultModel || 'gemini-3.8-flash',
+          hasGroqKey: typeof data.hasGroqKey === 'boolean' ? data.hasGroqKey : newsInstructionsState.hasGroqKey,
+          isCustom: false,
+          updatedAt: null
+        };
+        if (textarea) textarea.value = newsInstructionsState.instructions;
+        if (modelSelect) modelSelect.value = '';
+        updateNewsInstructionsIndicator();
+        updateNewsInstructionsMeta();
+        showToast('Instruções padrão restauradas!', 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        btn.disabled = false;
+      }
+    }
 
     function renderEditablePreview(data) {
       const resultBox = document.getElementById('resultBox');
@@ -1329,7 +1582,7 @@
           field.className = 'preview-field';
 
           const label = document.createElement('label');
-          label.textContent = `Noticia ${idx + 1}`;
+          label.textContent = `Notícia ${idx + 1}`;
 
           const textarea = document.createElement('textarea');
           textarea.value = note.text || '';
@@ -1338,7 +1591,7 @@
           textarea.addEventListener('input', () => {
             updateGeneratedNoteFromField(textarea);
             const statusLabel = document.getElementById('statusLabel');
-            if (statusLabel) statusLabel.textContent = 'Previa editada. Pronta para envio.';
+            if (statusLabel) statusLabel.textContent = 'Prévia editada. Pronta para envio.';
           });
 
           field.appendChild(label);
@@ -1375,7 +1628,7 @@
       });
 
       if (hasEmpty) {
-        showToast('Confira a previa: nenhuma noticia pode ficar vazia.', 'error');
+        showToast('Confira a prévia: nenhuma notícia pode ficar vazia.', 'error');
         return null;
       }
 
@@ -1398,7 +1651,7 @@
       saveState();
 
       const payload = {
-        nacional: [], itapeva: [], itapetininga: [],
+        nacional: [], itapetininga: [],
         date: document.getElementById('dateInput').value,
       };
 
@@ -1412,7 +1665,7 @@
       });
 
       if (hasEmpty) {
-        showToast('Preencha todas as 9 notícias!', 'error');
+        showToast('Preencha todas as 6 notícias!', 'error');
         btn.disabled = false;
         btn.innerHTML = '<ion-icon name="flash-outline"></ion-icon> <span>Gerar Notícias</span>';
         return;
@@ -1437,7 +1690,8 @@
 
         renderEditablePreview(data);
         resultArea.style.display = 'block';
-        statusLabel.textContent = 'Sucesso! Revise ou edite a previa antes do envio.';
+        const modelInfo = data.model ? ` (${data.model})` : '';
+        statusLabel.textContent = `Sucesso${modelInfo}! Revise ou edite a prévia antes do envio.`;
         showToast('Notícias geradas com sucesso!', 'success');
 
       } catch (error) {
@@ -1502,7 +1756,7 @@
       output: {
         header_template: "NOTICIAS DA MASSA - NACIONAL - {weekday} {day_month}",
         time_pairs: [["08H55", "14H55"], ["09H55", "15H55"], ["10H55", "16H55"]],
-        cities: { itapeva: { name: "ITAPEVA" }, itapetininga: { name: "ITAPETININGA" } }
+        cities: { itapetininga: { name: "ITAPETININGA" } }
       }
     };
 
@@ -3562,6 +3816,7 @@
         initDate();
         startStatusPolling();
         setupMusic();
+        loadNewsInstructions();
         
         const lastTab = localStorage.getItem('admin_last_tab') || 'dashboard';
         showTab(lastTab);

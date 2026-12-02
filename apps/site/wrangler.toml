@@ -5,7 +5,8 @@ ENVIRONMENT = "production"
 # As variaveis NEWSMAKER_PASSWORD e GEMINI_API_KEY devem ser
 # configuradas no painel do Cloudflare Pages (Settings > Functions).
 # GEMINI_MODEL pode ser configurada no painel; por padrao o sistema usa
-# gemini-2.5-flash-lite, indicado para manter o uso no tier gratuito.
+# gemini-3.8-flash (com fallback automatico para gemini-3.6-flash e gemini-3.5-flash-lite).
+# Opcionalmente, GROQ_API_KEY ativa o fallback gratuito da Groq (llama-3.3-70b-versatile).
 
 # KV Namespace para armazenar boletins de dispatch
 [[kv_namespaces]]

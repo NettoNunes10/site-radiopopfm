@@ -74,20 +74,25 @@ export async function onRequestGet(context) {
     const newsRaw = await kv.get('dispatch:latest');
     if (newsRaw) {
       const newsData = JSON.parse(newsRaw);
-      if (newsData.version !== newsVersion) {
-        // Filter news for this city
-        const filteredNotes = { nacional: newsData.notes.nacional || [] };
-        if (newsData.notes[cityKey]) filteredNotes[cityKey] = newsData.notes[cityKey];
-        
-        newsResult = {
-          available: true,
-          version: newsData.version,
-          date: newsData.date,
-          dispatched_at: newsData.dispatched_at,
-          notes: filteredNotes
-        };
-      } else {
-        newsResult = { available: false, version: newsData.version, status: 304 };
+      const cityNotes = newsData.notes && Array.isArray(newsData.notes[cityKey]) ? newsData.notes[cityKey] : null;
+      if (cityNotes && cityNotes.length > 0) {
+        if (newsData.version !== newsVersion) {
+          // Filter news for this city
+          const filteredNotes = {
+            nacional: newsData.notes.nacional || [],
+            [cityKey]: cityNotes
+          };
+          
+          newsResult = {
+            available: true,
+            version: newsData.version,
+            date: newsData.date,
+            dispatched_at: newsData.dispatched_at,
+            notes: filteredNotes
+          };
+        } else {
+          newsResult = { available: false, version: newsData.version, status: 304 };
+        }
       }
     }
 

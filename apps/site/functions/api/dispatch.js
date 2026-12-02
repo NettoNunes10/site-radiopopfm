@@ -89,7 +89,6 @@ export async function onRequestPost(context) {
     if (slackUrl && slackUrl.startsWith('http')) {
       const cityNames = {
         nacional: 'NACIONAL',
-        itapeva: 'ITAPEVA',
         itapetininga: 'ITAPETININGA'
       };
 
