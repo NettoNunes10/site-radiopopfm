@@ -77,7 +77,8 @@ async function buscarNoItunes(artista, musica) {
 async function buscarNoDeezer(artista, musica) {
   const principal = artistaPrincipal(artista);
   const titulo = limparTitulo(musica);
-  const url = `https://api.deezer.com/search?limit=10&q=${encodeURIComponent(`artist:"${principal}" track:"${titulo}"`)}`;
+  // busca simples: a avançada (artist:"…" track:"…") deixa de achar muita coisa que existe
+  const url = `https://api.deezer.com/search?limit=15&q=${encodeURIComponent(`${principal} ${titulo}`)}`;
 
   const r = await fetch(url, { headers: { 'User-Agent': 'RadioPopFM/1.0' } });
   if (!r.ok) throw new Error(`Deezer HTTP ${r.status}`);
@@ -98,7 +99,8 @@ async function buscarNoDeezer(artista, musica) {
  */
 export async function capaDaMusica(env, artista, musica) {
   const kv = env.NEWSMAKER_KV;
-  const chave = `capa:${normalizar(artista)}|${normalizar(musica)}`;
+  // capa2: as entradas "sem capa" antigas foram gravadas quando o iTunes recusava e o Deezer buscava mal
+  const chave = `capa2:${normalizar(artista)}|${normalizar(musica)}`;
 
   if (kv) {
     const salva = await kv.get(chave);
@@ -107,17 +109,20 @@ export async function capaDaMusica(env, artista, musica) {
 
   let capa = null;
   let respondeu = false;
+  let todasResponderam = true;
   for (const buscar of [buscarNoItunes, buscarNoDeezer]) {
     try {
       capa = await buscar(artista, musica);
       respondeu = true;
       if (capa) break;
     } catch (e) {
+      todasResponderam = false;
       console.error('Erro ao buscar capa:', e);
     }
   }
 
-  if (kv && respondeu) {
+  // "sem capa" só vai para o cache se todas as fontes responderam (uma recusa não é "não existe")
+  if (kv && (capa || (respondeu && todasResponderam))) {
     try {
       await kv.put(chave, capa || '', { expirationTtl: capa ? TTL_ENCONTRADA : TTL_NAO_ENCONTRADA });
     } catch (e) {
