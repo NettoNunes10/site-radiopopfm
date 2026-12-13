@@ -73,6 +73,60 @@ async function buscarNoItunes(artista, musica) {
   return escolhida?.artworkUrl100?.replace('100x100bb', `${TAMANHO_CAPA}bb`) || null;
 }
 
+// Deezer: segunda fonte (o iTunes recusa parte dos pedidos vindos do Cloudflare com 429)
+async function buscarNoDeezer(artista, musica) {
+  const principal = artistaPrincipal(artista);
+  const titulo = limparTitulo(musica);
+  const url = `https://api.deezer.com/search?limit=10&q=${encodeURIComponent(`artist:"${principal}" track:"${titulo}"`)}`;
+
+  const r = await fetch(url, { headers: { 'User-Agent': 'RadioPopFM/1.0' } });
+  if (!r.ok) throw new Error(`Deezer HTTP ${r.status}`);
+  const dados = await r.json();
+  if (dados.error) throw new Error(`Deezer ${dados.error.code || ''} ${dados.error.message || ''}`.trim());
+
+  const alvoMusica = normalizar(titulo);
+  const doArtista = (dados.data || []).filter((m) => mesmoArtista(m.artist?.name, principal));
+  const escolhida = doArtista.find((m) => normalizar(m.title).startsWith(alvoMusica)) || doArtista[0];
+
+  return escolhida?.album?.cover_big || escolhida?.album?.cover_medium || null;
+}
+
+/**
+ * Capa da música: cache no KV, depois iTunes e Deezer. Devolve { cover, falhou }:
+ * falhou = nenhuma fonte respondeu (aí não guarda no cache, para tentar de novo).
+ * Usada também por /api/no-ar para gravar a capa junto com a música.
+ */
+export async function capaDaMusica(env, artista, musica) {
+  const kv = env.NEWSMAKER_KV;
+  const chave = `capa:${normalizar(artista)}|${normalizar(musica)}`;
+
+  if (kv) {
+    const salva = await kv.get(chave);
+    if (salva !== null) return { cover: salva || null, falhou: false };
+  }
+
+  let capa = null;
+  let respondeu = false;
+  for (const buscar of [buscarNoItunes, buscarNoDeezer]) {
+    try {
+      capa = await buscar(artista, musica);
+      respondeu = true;
+      if (capa) break;
+    } catch (e) {
+      console.error('Erro ao buscar capa:', e);
+    }
+  }
+
+  if (kv && respondeu) {
+    try {
+      await kv.put(chave, capa || '', { expirationTtl: capa ? TTL_ENCONTRADA : TTL_NAO_ENCONTRADA });
+    } catch (e) {
+      console.error('Erro ao guardar a capa no KV:', e);
+    }
+  }
+  return { cover: capa, falhou: !respondeu };
+}
+
 // OPTIONS - CORS preflight
 export async function onRequestOptions() {
   return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -89,22 +143,6 @@ export async function onRequestGet(context) {
     return jsonResponse({ error: "Parâmetros 'artist' e 'music' são obrigatórios" }, 400);
   }
 
-  const kv = env.NEWSMAKER_KV;
-  const chave = `capa:${normalizar(artista)}|${normalizar(musica)}`;
-
-  if (kv) {
-    const salva = await kv.get(chave);
-    if (salva !== null) return jsonResponse({ cover: salva || null });
-  }
-
-  try {
-    const capa = await buscarNoItunes(artista, musica);
-    if (kv) {
-      await kv.put(chave, capa || '', { expirationTtl: capa ? TTL_ENCONTRADA : TTL_NAO_ENCONTRADA });
-    }
-    return jsonResponse({ cover: capa });
-  } catch (e) {
-    console.error('Erro ao buscar capa:', e);
-    return jsonResponse({ cover: null }, 502);
-  }
+  const { cover, falhou } = await capaDaMusica(env, artista, musica);
+  return jsonResponse({ cover }, falhou ? 502 : 200);
 }
