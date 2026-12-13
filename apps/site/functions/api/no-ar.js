@@ -4,7 +4,7 @@
 //
 //   POST /api/no-ar   Authorization: Bearer <NO_AR_API_KEY>
 //   { "artist": "GRUPO TRADIÇÃO", "music": "BARQUINHO", "studio": "TAQUA" }
-//   artist e music vazios (vinheta, comercial): o site mostra o padrão (Pop FM 107,9).
+//   artist e music vazios (vinheta, comercial): grava "" e o site mostra o padrão (Pop FM 107,9).
 //
 // Variáveis secretas no painel do Cloudflare Pages: NO_AR_API_KEY (a mesma chave configurada no Elite Radio)
 // e SUPABASE_SERVICE_ROLE_KEY (já usada por /api/conta e /api/promo-admin).
@@ -55,7 +55,8 @@ export async function onRequest({ request, env }) {
       Prefer: 'return=minimal',
     },
     // title igual ao do monitor antigo; a capa fica com /api/capa, como já faz o site e o app
-    body: JSON.stringify({ title: 'Tocando Agora', artist: artist || null, music: music || null }),
+    // artist e music são NOT NULL na tabela; vazio o site e o app tratam como o padrão
+    body: JSON.stringify({ title: 'Tocando Agora', artist, music }),
   });
   if (!resposta.ok) {
     const detalhe = (await resposta.text()).slice(0, 300);
