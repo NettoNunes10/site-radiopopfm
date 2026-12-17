@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Teste o app da Pop FM no Android · Pop FM Brasil</title>
+<meta name="description" content="Ajude a lançar o novo app da Pop FM 107,9 na Google Play: entre no grupo de testadores e instale pela Play Store.">
+<meta property="og:title" content="Teste o novo app da Pop FM no Android">
+<meta property="og:description" content="Três passos rápidos para ser testador e ajudar o app a chegar na Google Play.">
+<link rel="icon" type="image/png" href="/public/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=K2D:wght@800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #14121A; --cream: #F6F3EC; --yellow: #EFC20C; --purple: #7B2FBE; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--ink);
+    color: rgba(246, 243, 236, .85);
+    font-family: 'Inter', sans-serif;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 20px 80px; }
+  a { color: var(--yellow); }
+  .voltar { display: inline-block; margin-bottom: 28px; font-weight: 600; text-decoration: none; }
+  .tag {
+    display: inline-block;
+    background: var(--purple);
+    color: var(--cream);
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    padding: 5px 10px;
+    border-radius: 4px;
+    box-shadow: 3px 3px 0 var(--yellow);
+    transform: rotate(-1.5deg);
+  }
+  h1, h2 { font-family: 'K2D', sans-serif; font-weight: 800; color: var(--cream); text-transform: uppercase; line-height: 1.15; }
+  h1 { font-size: clamp(30px, 8vw, 44px); margin: 16px 0 12px; }
+  h2 { font-size: 20px; margin: 0 0 6px; }
+  .intro { font-size: 17px; margin: 0 0 32px; }
+  ol { list-style: none; padding: 0; margin: 0; counter-reset: passo; }
+  .passo {
+    counter-increment: passo;
+    position: relative;
+    background: rgba(246, 243, 236, .05);
+    border: 1px solid rgba(246, 243, 236, .1);
+    border-radius: 16px;
+    padding: 20px 20px 22px 72px;
+    margin-bottom: 16px;
+  }
+  .passo::before {
+    content: counter(passo);
+    position: absolute;
+    left: 20px;
+    top: 20px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--yellow);
+    color: var(--ink);
+    font-family: 'K2D', sans-serif;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+  }
+  .passo p { margin: 0 0 14px; }
+  .btn {
+    display: inline-block;
+    min-height: 48px;
+    padding: 13px 22px;
+    border-radius: 999px;
+    background: var(--yellow);
+    color: var(--ink);
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .btn:hover, .btn:focus-visible { background: var(--cream); }
+  .btn:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px; }
+  .aviso {
+    margin-top: 28px;
+    padding: 18px 20px;
+    border-left: 4px solid var(--purple);
+    background: rgba(123, 47, 190, .15);
+    border-radius: 0 12px 12px 0;
+  }
+  .aviso ul { margin: 8px 0 0; padding-left: 20px; }
+  .aviso li { margin: 4px 0; }
+  .pequeno { font-size: 14px; color: rgba(246, 243, 236, .6); margin-top: 28px; }
+</style>
+</head>
+<body>
+<main>
+  <a class="voltar" href="/">← Voltar para o site</a>
+  <div class="tag">Pop FM 107,9 · Android</div>
+  <h1>Ajude o app da Pop a chegar na Google Play</h1>
+  <p class="intro">O novo aplicativo da Pop FM já está pronto, mas o Google só libera para todo mundo depois que
+  ouvintes testam por alguns dias. São três passos rápidos, feitos no celular Android.</p>
+
+  <ol>
+    <li class="passo">
+      <h2>Entre no grupo de testadores</h2>
+      <p>Abra o link, toque em <strong>Participar do grupo</strong> e confirme. Use a mesma conta Google do seu celular.</p>
+      <a class="btn" href="https://groups.google.com/g/testadores-popfm" target="_blank" rel="noopener">Entrar no grupo</a>
+    </li>
+    <li class="passo">
+      <h2>Aceite o convite do teste</h2>
+      <p>Toque em <strong>Tornar-se um testador</strong>. Se aparecer erro, espere uns minutos depois do passo 1 e tente de novo.</p>
+      <a class="btn" href="https://play.google.com/apps/testing/com.radiopopfmbrasil.popfm" target="_blank" rel="noopener">Aceitar o convite</a>
+    </li>
+    <li class="passo">
+      <h2>Instale pela Play Store</h2>
+      <p>Instale o app <strong>Pop FM</strong> pelo botão abaixo. Tem que ser pela Play Store para contar no teste.</p>
+      <a class="btn" href="https://play.google.com/store/apps/details?id=com.radiopopfmbrasil.popfm" target="_blank" rel="noopener">Instalar na Google Play</a>
+    </li>
+  </ol>
+
+  <div class="aviso">
+    <strong>Para o teste valer:</strong>
+    <ul>
+      <li>Deixe o app instalado e não saia do teste pelos próximos 14 dias.</li>
+      <li>Abra o app sempre que puder, nem que seja para ouvir a rádio um pouquinho.</li>
+      <li>Achou algum problema ou tem uma ideia? Conta pra gente no
+      <a href="https://wa.me/5514998237378" target="_blank" rel="noopener">WhatsApp do estúdio</a>.</li>
+    </ul>
+  </div>
+
+  <p class="pequeno">Tem iPhone? O app já está na <a href="https://apps.apple.com/br/app/pop-fm-107-9/id6827712163" target="_blank" rel="noopener">App Store</a>.</p>
+</main>
+</body>
+</html>
