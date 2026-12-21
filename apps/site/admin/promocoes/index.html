@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Promoções do app - POP FM</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script type="module" src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"></script>
+  <style>
+    :root { --primary: #10b981; --primary-dark: #059669; --bg: #f8fafc; --text: #1e293b; --text-light: #64748b; --border: #e2e8f0; --error: #ef4444; --accent: #8b5cf6; --amber: #f59e0b; }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    a { color: var(--primary-dark); }
+
+    .login-overlay { position: fixed; inset: 0; background: var(--bg); display: flex; align-items: center; justify-content: center; z-index: 1000; }
+    .login-card { background: white; padding: 40px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); width: 100%; max-width: 400px; text-align: center; }
+    .login-card h1 { margin-bottom: 4px; }
+    .login-card p { color: var(--text-light); margin-bottom: 20px; }
+
+    input, select, textarea { width: 100%; padding: 10px 14px; border: 1px solid var(--border); border-radius: 10px; font: inherit; font-size: 0.9375rem; outline: none; background: white; }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+    textarea { resize: vertical; min-height: 90px; }
+    input[type=checkbox] { width: auto; }
+    label { display: block; font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.03em; margin-bottom: 6px; }
+    .dica { font-size: 0.75rem; color: var(--text-light); margin-top: 4px; }
+
+    button { padding: 10px 18px; background: var(--primary); color: white; border: none; border-radius: 10px; font: inherit; font-weight: 600; cursor: pointer; transition: background 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+    button:hover { background: var(--primary-dark); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    button.full { width: 100%; }
+    .btn-secondary { background: #f1f5f9; color: var(--text); }
+    .btn-secondary:hover { background: #e2e8f0; }
+    .btn-danger { background: #fef2f2; color: var(--error); }
+    .btn-danger:hover { background: #fee2e2; }
+    .btn-accent { background: var(--accent); }
+    .btn-accent:hover { background: #7c3aed; }
+
+    .app-container { display: none; padding: 32px 20px 60px; max-width: 1200px; margin: 0 auto; }
+    .topo { display: flex; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .topo a { text-decoration: none; font-weight: 600; font-size: 0.875rem; display: inline-flex; align-items: center; gap: 4px; }
+    .tabs-nav { display: flex; gap: 12px; margin-bottom: 28px; border-bottom: 1px solid var(--border); padding-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn { padding: 10px 20px; border-radius: 10px; border: none; background: transparent; color: var(--text-light); font-weight: 600; }
+    .tab-btn:hover { background: #f1f5f9; }
+    .tab-btn.active { background: white; color: var(--primary); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; flex-wrap: wrap; }
+    .header h2 { font-size: 1.5rem; font-weight: 800; }
+    .card { background: white; border-radius: 16px; border: 1px solid var(--border); overflow-x: auto; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.06); }
+    .card-pad { padding: 20px; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; padding: 14px 16px; background: #f1f5f9; font-size: 0.75rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; letter-spacing: 0.05em; }
+    td { padding: 14px 16px; border-top: 1px solid var(--border); font-size: 0.875rem; vertical-align: middle; }
+    .vazio { padding: 40px; text-align: center; color: var(--text-light); }
+    .miniatura { width: 72px; height: 40px; object-fit: cover; border-radius: 6px; background: #e2e8f0; display: block; }
+    .miniatura.vertical { width: 40px; height: 64px; }
+
+    .badge { display: inline-flex; padding: 3px 10px; border-radius: 100px; font-size: 0.75rem; font-weight: 700; background: #f1f5f9; color: var(--text-light); white-space: nowrap; }
+    .badge.verde { background: #dcfce7; color: #15803d; }
+    .badge.ambar { background: #fef3c7; color: #b45309; }
+    .badge.roxo { background: #ede9fe; color: #7c3aed; }
+    .badge.vermelho { background: #fee2e2; color: #b91c1c; }
+
+    .actions { display: flex; gap: 6px; }
+    .btn-icon { padding: 8px; border-radius: 8px; border: 1px solid var(--border); background: white; color: var(--text-light); }
+    .btn-icon:hover { background: #f1f5f9; color: var(--text); }
+    .btn-icon.delete:hover { border-color: var(--error); color: var(--error); background: #fef2f2; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: none; align-items: flex-start; justify-content: center; z-index: 2000; backdrop-filter: blur(4px); overflow-y: auto; padding: 32px 16px; }
+    .modal { background: white; padding: 28px; border-radius: 16px; width: 100%; max-width: 720px; }
+    .modal.largo { max-width: 1000px; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; gap: 12px; }
+    .modal-header h3 { font-size: 1.25rem; }
+    .fechar { font-size: 26px; cursor: pointer; color: var(--text-light); }
+    .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .grade .inteiro { grid-column: 1 / -1; }
+    .marcar { display: flex; align-items: center; gap: 8px; font-size: 0.875rem; font-weight: 500; color: var(--text); text-transform: none; letter-spacing: 0; margin: 0; cursor: pointer; }
+    .rodape-modal { display: flex; justify-content: flex-end; gap: 10px; margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .previa { margin-top: 10px; max-width: 100%; max-height: 220px; border-radius: 10px; display: none; border: 1px solid var(--border); }
+
+    .sorteio-topo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+    .numero { background: #f8fafc; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .numero b { display: block; font-size: 1.75rem; font-weight: 800; }
+    .numero span { font-size: 0.75rem; color: var(--text-light); font-weight: 600; text-transform: uppercase; }
+    .roleta { margin: 0 0 20px; padding: 28px; border-radius: 16px; background: linear-gradient(135deg, #2A1640, #14121A); color: #F6F3EC; text-align: center; display: none; }
+    .roleta .nome { font-size: 2rem; font-weight: 800; color: #EFC20C; min-height: 3rem; }
+    .roleta .detalhe { opacity: 0.85; margin-top: 4px; }
+    .ganhador { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); flex-wrap: wrap; }
+    .ganhador.descartado { opacity: 0.5; text-decoration: line-through; }
+    .ganhador small { color: var(--text-light); display: block; }
+    .busca { max-width: 280px; }
+    .lista-rolavel { max-height: 360px; overflow-y: auto; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text); color: white; padding: 12px 20px; border-radius: 10px; font-weight: 600; z-index: 3000; display: none; max-width: 90vw; }
+    .toast.erro { background: var(--error); }
+
+    @media (max-width: 700px) {
+      .grade, .sorteio-topo { grid-template-columns: 1fr; }
+      .esconde-celular { display: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginOverlay" class="login-overlay">
+    <div class="login-card">
+      <h1>Promoções do app</h1>
+      <p>Painel da Pop FM</p>
+      <input type="password" id="masterPassword" placeholder="Senha mestra..." onkeydown="if(event.key==='Enter') entrar()">
+      <button onclick="entrar()" class="full" style="margin-top:14px">Acessar painel</button>
+      <div id="loginError" style="color: var(--error); font-size: 0.8125rem; margin-top: 16px; display: none;">Senha incorreta.</div>
+    </div>
+  </div>
+
+  <div id="app" class="app-container">
+    <div class="topo"><a href="/admin/"><ion-icon name="arrow-back-outline"></ion-icon> Voltar ao admin</a></div>
+    <nav class="tabs-nav">
+      <button class="tab-btn active" data-aba="promocoes" onclick="mostrarAba('promocoes')"><ion-icon name="gift-outline"></ion-icon> Promoções</button>
+      <button class="tab-btn" data-aba="avisos" onclick="mostrarAba('avisos')"><ion-icon name="phone-portrait-outline"></ion-icon> Telas de abertura</button>
+    </nav>
+
+    <section id="aba-promocoes" class="tab-content active">
+      <div class="header">
+        <h2>Promoções</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn-secondary" onclick="carregarPromocoes()">Atualizar</button>
+          <button onclick="abrirPromo()">+ Nova promoção</button>
+        </div>
+      </div>
+      <div class="card">
+        <table>
+          <thead><tr><th class="esconde-celular"></th><th>Promoção</th><th>Inscrições</th><th>Situação</th><th>Inscritos</th><th width="150">Ações</th></tr></thead>
+          <tbody id="tabelaPromocoes"></tbody>
+        </table>
+        <div id="promocoesVazio" class="vazio" style="display:none">Nenhuma promoção ainda. Clique em "+ Nova promoção".</div>
+      </div>
+    </section>
+
+    <section id="aba-avisos" class="tab-content">
+      <div class="header">
+        <h2>Telas de abertura do app</h2>
+        <div style="display:flex;gap:8px">
+          <button class="btn-secondary" onclick="carregarAvisos()">Atualizar</button>
+          <button onclick="abrirAviso()">+ Nova tela</button>
+        </div>
+      </div>
+      <p class="dica" style="margin:-8px 0 16px">Aparece em tela cheia quando a pessoa abre o app. Se houver mais de uma no ar, vale a de maior prioridade que a pessoa ainda não viu.</p>
+      <div class="card">
+        <table>
+          <thead><tr><th></th><th>Tela</th><th>Período</th><th>Frequência</th><th>Situação</th><th width="110">Ações</th></tr></thead>
+          <tbody id="tabelaAvisos"></tbody>
+        </table>
+        <div id="avisosVazio" class="vazio" style="display:none">Nenhuma tela de abertura ainda.</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Modal: promoção -->
+  <div id="modalPromo" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header"><h3 id="tituloModalPromo">Nova promoção</h3><ion-icon name="close-outline" class="fechar" onclick="fecharModal('modalPromo')"></ion-icon></div>
+      <form id="formPromo" onsubmit="salvarPromo(event)">
+        <input type="hidden" name="id">
+        <div class="grade">
+          <div class="inteiro"><label>Título</label><input name="titulo" required maxlength="120" placeholder="Ex.: Promoção Natal Pop"></div>
+          <div class="inteiro"><label>Prêmio</label><input name="premio" maxlength="160" placeholder="Ex.: Um iPhone 17"></div>
+          <div class="inteiro"><label>Resumo (aparece na lista)</label><input name="resumo" maxlength="200" placeholder="Uma frase sobre a promoção"></div>
+          <div class="inteiro"><label>Descrição</label><textarea name="descricao" placeholder="Como funciona, o que a pessoa precisa fazer..."></textarea></div>
+          <div class="inteiro"><label>Regulamento</label><textarea name="regulamento" style="min-height:160px" placeholder="Regras completas da promoção"></textarea></div>
+          <div class="inteiro">
+            <label>Imagem (16:9, ex.: 1600×900)</label>
+            <input type="file" accept="image/jpeg,image/png,image/webp" onchange="enviarImagem(this, 'formPromo')">
+            <input type="hidden" name="imagem_url">
+            <img class="previa" alt="">
+          </div>
+          <div><label>Inscrições abrem</label><input type="datetime-local" name="inicio" required></div>
+          <div><label>Inscrições fecham</label><input type="datetime-local" name="fim" required></div>
+          <div><label>Data do sorteio</label><input type="datetime-local" name="sorteio_em"></div>
+          <div><label>Idade mínima</label><input type="number" name="idade_minima" min="0" max="99" value="18"></div>
+          <div class="inteiro" style="display:flex;gap:24px;flex-wrap:wrap">
+            <label class="marcar"><input type="checkbox" name="exclusiva_app" checked> Exclusiva do app (no site só aparece o convite para baixar o app)</label>
+            <label class="marcar"><input type="checkbox" name="publicada"> Publicada (aparece no app e no site)</label>
+          </div>
+          <div class="inteiro"><label>Resultado público</label><input name="resultado" maxlength="300" placeholder="Ex.: Maria S., de Taquarituba"><div class="dica">Aparece no app e no site quando a promoção termina. Não coloque telefone ou e-mail.</div></div>
+        </div>
+        <div class="rodape-modal">
+          <button type="button" class="btn-secondary" onclick="fecharModal('modalPromo')">Cancelar</button>
+          <button type="submit" id="botaoSalvarPromo">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: inscritos e sorteio -->
+  <div id="modalSorteio" class="modal-overlay">
+    <div class="modal largo">
+      <div class="modal-header"><h3 id="tituloSorteio">Inscritos</h3><ion-icon name="close-outline" class="fechar" onclick="fecharModal('modalSorteio')"></ion-icon></div>
+      <div class="sorteio-topo">
+        <div class="numero"><span>Inscritos</span><b id="numInscritos">0</b></div>
+        <div class="numero"><span>Pelo app</span><b id="numApp">0</b></div>
+        <div class="numero"><span>Pelo site</span><b id="numSite">0</b></div>
+      </div>
+
+      <div class="roleta" id="roleta"><div style="font-weight:700;letter-spacing:.1em;font-size:.75rem">SORTEADO</div><div class="nome" id="roletaNome"></div><div class="detalhe" id="roletaDetalhe"></div></div>
+
+      <div class="header" style="margin-bottom:8px">
+        <h3>Sorteios</h3>
+        <button class="btn-accent" id="botaoSortear" onclick="sortear()"><ion-icon name="shuffle-outline"></ion-icon> Sortear</button>
+      </div>
+      <div id="listaSorteios" class="card-pad card" style="margin-bottom:24px"></div>
+
+      <div class="header" style="margin-bottom:8px">
+        <h3>Lista de inscritos</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <input class="busca" placeholder="Buscar nome, cidade ou telefone" oninput="filtrarInscritos(this.value)">
+          <button class="btn-secondary" onclick="baixarCsv()"><ion-icon name="download-outline"></ion-icon> Baixar CSV</button>
+        </div>
+      </div>
+      <div class="card lista-rolavel">
+        <table>
+          <thead><tr><th>#</th><th>Nome</th><th>Cidade</th><th>WhatsApp</th><th class="esconde-celular">Origem</th></tr></thead>
+          <tbody id="tabelaInscritos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: tela de abertura -->
+  <div id="modalAviso" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header"><h3 id="tituloModalAviso">Nova tela de abertura</h3><ion-icon name="close-outline" class="fechar" onclick="fecharModal('modalAviso')"></ion-icon></div>
+      <form id="formAviso" onsubmit="salvarAviso(event)">
+        <input type="hidden" name="id">
+        <div class="grade">
+          <div class="inteiro"><label>Nome (para você e para leitores de tela)</label><input name="titulo" required maxlength="120" placeholder="Ex.: Show de Natal na praça"></div>
+          <div class="inteiro">
+            <label>Imagem (vertical, ex.: 1080×1920; o app mostra inteira, sem cortar)</label>
+            <input type="file" accept="image/jpeg,image/png,image/webp" onchange="enviarImagem(this, 'formAviso')">
+            <input type="hidden" name="imagem_url">
+            <img class="previa" alt="">
+          </div>
+          <div>
+            <label>Botão</label>
+            <select name="botao_acao" onchange="ajustarAcao()">
+              <option value="nenhum">Sem botão (só a imagem)</option>
+              <option value="promocao">Abrir uma promoção</option>
+              <option value="link">Abrir um link</option>
+            </select>
+          </div>
+          <div id="campoRotulo"><label>Texto do botão</label><input name="botao_rotulo" maxlength="40" placeholder="Quero participar"></div>
+          <div class="inteiro" id="campoPromocao"><label>Promoção</label><select name="promocao_id"></select></div>
+          <div class="inteiro" id="campoLink"><label>Link</label><input name="link_url" type="url" placeholder="https://..."></div>
+          <div><label>Começa a aparecer</label><input type="datetime-local" name="inicio" required></div>
+          <div><label>Para de aparecer (opcional)</label><input type="datetime-local" name="fim"></div>
+          <div>
+            <label>Frequência</label>
+            <select name="frequencia">
+              <option value="uma_vez">Uma vez por aparelho</option>
+              <option value="diaria">Uma vez por dia</option>
+              <option value="sempre">Toda vez que abrir o app</option>
+            </select>
+          </div>
+          <div><label>Prioridade</label><input type="number" name="prioridade" value="0"><div class="dica">Maior aparece primeiro.</div></div>
+          <div class="inteiro"><label class="marcar"><input type="checkbox" name="ativo"> Ativa (no ar dentro do período)</label></div>
+        </div>
+        <div class="rodape-modal">
+          <button type="button" class="btn-secondary" onclick="fecharModal('modalAviso')">Cancelar</button>
+          <button type="submit" id="botaoSalvarAviso">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const API = '/api/promo-admin';
+    const CHAVE = 'pop_admin_password';
+    let promocoes = [];
+    let avisos = [];
+    let inscritos = [];
+    let promoAtual = null;
+
+    // ── utilidades ──
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const fmt = (iso) => iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' }) : '—';
+    const fone = (d) => d && d.length >= 10 ? `(${d.slice(0, 2)}) ${d.slice(2, d.length - 4)}-${d.slice(-4)}` : (d || '');
+    // ISO → valor do <input type=datetime-local> no fuso do navegador, e o contrário.
+    const paraLocal = (iso) => { if (!iso) return ''; const d = new Date(iso); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 16); };
+    const paraIso = (v) => v ? new Date(v).toISOString() : null;
+
+    function aviso(texto, erro = false) {
+      const t = document.getElementById('toast');
+      t.textContent = texto;
+      t.className = 'toast' + (erro ? ' erro' : '');
+      t.style.display = 'block';
+      clearTimeout(t._timer);
+      t._timer = setTimeout(() => (t.style.display = 'none'), erro ? 6000 : 3000);
+    }
+
+    async function api(caminho, opcoes = {}) {
+      const r = await fetch(API + caminho, {
+        ...opcoes,
+        headers: { Authorization: `Bearer ${localStorage.getItem(CHAVE)}`, ...(opcoes.body && !(opcoes.body instanceof FormData) ? { 'Content-Type': 'application/json' } : {}), ...(opcoes.headers || {}) },
+      });
+      if (r.status === 401) { localStorage.removeItem(CHAVE); throw new Error('Senha incorreta.'); }
+      const dados = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(dados.error || `Erro HTTP ${r.status}`);
+      return dados;
+    }
+
+    // ── login e abas ──
+    async function entrar() {
+      const campo = document.getElementById('masterPassword');
+      if (campo.value) localStorage.setItem(CHAVE, campo.value);
+      try {
+        await carregarPromocoes();
+        document.getElementById('loginOverlay').style.display = 'none';
+        document.getElementById('app').style.display = 'block';
+        carregarAvisos();
+      } catch (e) {
+        document.getElementById('loginError').textContent = e.message;
+        document.getElementById('loginError').style.display = 'block';
+      }
+    }
+
+    function mostrarAba(nome) {
+      document.querySelectorAll('.tab-btn').forEach((b) => b.classList.toggle('active', b.dataset.aba === nome));
+      document.querySelectorAll('.tab-content').forEach((s) => s.classList.toggle('active', s.id === 'aba-' + nome));
+    }
+
+    const abrirModal = (id) => (document.getElementById(id).style.display = 'flex');
+    const fecharModal = (id) => (document.getElementById(id).style.display = 'none');
+
+    // ── imagens ──
+    async function enviarImagem(input, formId) {
+      const arquivo = input.files[0];
+      if (!arquivo) return;
+      const form = document.getElementById(formId);
+      const botao = form.querySelector('button[type=submit]');
+      botao.disabled = true;
+      botao.textContent = 'Enviando imagem...';
+      try {
+        const dados = new FormData();
+        dados.append('arquivo', arquivo);
+        const { url } = await api('/upload', { method: 'POST', body: dados });
+        form.imagem_url.value = url;
+        mostrarPrevia(form, url);
+      } catch (e) {
+        aviso(e.message, true);
+        input.value = '';
+      } finally {
+        botao.disabled = false;
+        botao.textContent = 'Salvar';
+      }
+    }
+
+    function mostrarPrevia(form, url) {
+      const img = form.querySelector('.previa');
+      img.src = url || '';
+      img.style.display = url ? 'block' : 'none';
+    }
+
+    // ── promoções ──
+    function situacaoPromo(p) {
+      if (!p.publicada) return '<span class="badge">Rascunho</span>';
+      const agora = Date.now();
+      if (agora < Date.parse(p.inicio)) return '<span class="badge ambar">Agendada</span>';
+      if (agora >= Date.parse(p.fim)) return '<span class="badge vermelho">Encerrada</span>';
+      return '<span class="badge verde">No ar</span>';
+    }
+
+    async function carregarPromocoes() {
+      promocoes = await api('/promocoes');
+      const corpo = document.getElementById('tabelaPromocoes');
+      document.getElementById('promocoesVazio').style.display = promocoes.length ? 'none' : 'block';
+      corpo.innerHTML = promocoes.map((p) => `
+        <tr>
+          <td class="esconde-celular">${p.imagem_url ? `<img class="miniatura" src="${esc(p.imagem_url)}" alt="">` : '<div class="miniatura"></div>'}</td>
+          <td><b>${esc(p.titulo)}</b>${p.exclusiva_app ? ' <span class="badge roxo">Só no app</span>' : ''}<br><small style="color:var(--text-light)">${esc(p.premio || '')}</small></td>
+          <td>${fmt(p.inicio)}<br>até ${fmt(p.fim)}</td>
+          <td>${situacaoPromo(p)}</td>
+          <td><b>${p.inscricoes?.[0]?.count ?? 0}</b></td>
+          <td><div class="actions">
+            <button class="btn-icon" title="Inscritos e sorteio" onclick="abrirSorteio('${p.id}')"><ion-icon name="people-outline"></ion-icon></button>
+            <button class="btn-icon" title="Editar" onclick="abrirPromo('${p.id}')"><ion-icon name="create-outline"></ion-icon></button>
+            <button class="btn-icon delete" title="Excluir" onclick="excluirPromo('${p.id}')"><ion-icon name="trash-outline"></ion-icon></button>
+          </div></td>
+        </tr>`).join('');
+    }
+
+    function abrirPromo(id) {
+      const form = document.getElementById('formPromo');
+      form.reset();
+      const p = promocoes.find((x) => x.id === id);
+      document.getElementById('tituloModalPromo').textContent = p ? 'Editar promoção' : 'Nova promoção';
+      form.id.value = p?.id || '';
+      for (const c of ['titulo', 'premio', 'resumo', 'descricao', 'regulamento', 'imagem_url', 'resultado']) form[c].value = p?.[c] || '';
+      for (const c of ['inicio', 'fim', 'sorteio_em']) form[c].value = paraLocal(p?.[c]);
+      form.idade_minima.value = p?.idade_minima ?? 18;
+      form.exclusiva_app.checked = p ? p.exclusiva_app : true;
+      form.publicada.checked = !!p?.publicada;
+      if (!p) form.inicio.value = paraLocal(new Date().toISOString());
+      mostrarPrevia(form, p?.imagem_url);
+      abrirModal('modalPromo');
+    }
+
+    async function salvarPromo(ev) {
+      ev.preventDefault();
+      const f = ev.target;
+      if (f.fim.value <= f.inicio.value) return aviso('O fim das inscrições precisa ser depois do início.', true);
+      const dados = {
+        id: f.id.value || undefined,
+        titulo: f.titulo.value.trim(), premio: f.premio.value.trim(), resumo: f.resumo.value.trim(),
+        descricao: f.descricao.value.trim(), regulamento: f.regulamento.value.trim(), imagem_url: f.imagem_url.value,
+        resultado: f.resultado.value.trim(), inicio: paraIso(f.inicio.value), fim: paraIso(f.fim.value),
+        sorteio_em: paraIso(f.sorteio_em.value), idade_minima: Number(f.idade_minima.value || 0),
+        exclusiva_app: f.exclusiva_app.checked, publicada: f.publicada.checked,
+      };
+      if (dados.publicada && !dados.regulamento) return aviso('Escreva o regulamento antes de publicar.', true);
+      const botao = document.getElementById('botaoSalvarPromo');
+      botao.disabled = true;
+      try {
+        await api('/promocoes', { method: 'POST', body: JSON.stringify(dados) });
+        fecharModal('modalPromo');
+        aviso('Promoção salva.');
+        carregarPromocoes();
+      } catch (e) { aviso(e.message, true); } finally { botao.disabled = false; }
+    }
+
+    async function excluirPromo(id) {
+      const p = promocoes.find((x) => x.id === id);
+      const total = p?.inscricoes?.[0]?.count ?? 0;
+      if (!confirm(`Excluir "${p?.titulo}"?\n\nIsso apaga também as ${total} inscrições e o histórico de sorteios. Não dá para desfazer.\n\nSe só quer tirar do ar, edite e desmarque "Publicada".`)) return;
+      try { await api('/promocoes/' + id, { method: 'DELETE' }); aviso('Promoção excluída.'); carregarPromocoes(); }
+      catch (e) { aviso(e.message, true); }
+    }
+
+    // ── inscritos e sorteio ──
+    async function abrirSorteio(id) {
+      promoAtual = promocoes.find((x) => x.id === id);
+      document.getElementById('tituloSorteio').textContent = promoAtual.titulo;
+      document.getElementById('roleta').style.display = 'none';
+      document.getElementById('tabelaInscritos').innerHTML = '<tr><td colspan="6" class="vazio">Carregando...</td></tr>';
+      document.getElementById('listaSorteios').innerHTML = '';
+      abrirModal('modalSorteio');
+      try {
+        const [lista] = await Promise.all([api('/inscritos/' + id), carregarSorteios()]);
+        inscritos = lista;
+        document.getElementById('numInscritos').textContent = inscritos.length;
+        document.getElementById('numApp').textContent = inscritos.filter((i) => i.origem === 'app').length;
+        document.getElementById('numSite').textContent = inscritos.filter((i) => i.origem === 'site').length;
+        filtrarInscritos('');
+      } catch (e) { aviso(e.message, true); }
+    }
+
+    function filtrarInscritos(termo) {
+      const t = termo.trim().toLowerCase();
+      const lista = t ? inscritos.filter((i) => [i.nome, i.cidade, i.whatsapp].some((v) => (v || '').toLowerCase().includes(t))) : inscritos;
+      document.getElementById('tabelaInscritos').innerHTML = lista.length ? lista.map((i, n) => `
+        <tr><td>${inscritos.indexOf(i) + 1}</td><td>${esc(i.nome)}</td><td>${esc(i.cidade)}</td>
+        <td><a href="https://wa.me/55${esc(i.whatsapp)}" target="_blank" rel="noopener">${esc(fone(i.whatsapp))}</a></td>
+        <td class="esconde-celular">${esc(i.origem)}${i.plataforma ? ' · ' + esc(i.plataforma) : ''}</td></tr>`).join('')
+        : '<tr><td colspan="6" class="vazio">Ninguém por aqui.</td></tr>';
+    }
+
+    async function carregarSorteios() {
+      const lista = await api('/sorteios/' + promoAtual.id);
+      document.getElementById('listaSorteios').innerHTML = lista.length ? lista.map((s) => `
+        <div class="ganhador ${s.situacao === 'descartado' ? 'descartado' : ''}">
+          <div><b>${esc(s.nome)}</b> — ${esc(s.cidade || '')}
+            <small>${fmt(s.sorteado_em)} · nº ${s.posicao} entre ${s.total_inscritos} · ${esc(fone(s.whatsapp))}${s.observacao ? ' · ' + esc(s.observacao) : ''}</small></div>
+          <div class="actions">
+            ${s.whatsapp ? `<a class="btn-icon" title="WhatsApp" href="https://wa.me/55${esc(s.whatsapp)}" target="_blank" rel="noopener"><ion-icon name="logo-whatsapp"></ion-icon></a>` : ''}
+            ${s.situacao === 'valido'
+              ? `<button class="btn-danger" onclick="descartar(${s.id})">Descartar</button>`
+              : `<button class="btn-secondary" onclick="revalidar(${s.id})">Desfazer</button>`}
+          </div>
+        </div>`).join('')
+        : '<div class="dica">Nenhum sorteio feito ainda. Cada clique em "Sortear" escolhe uma pessoa que ainda não foi sorteada.</div>';
+    }
+
+    async function sortear() {
+      if (!inscritos.length) return aviso('Ninguém inscrito ainda.', true);
+      if (Date.now() < Date.parse(promoAtual.fim) && !confirm('As inscrições ainda estão abertas. Sortear mesmo assim?')) return;
+      const botao = document.getElementById('botaoSortear');
+      botao.disabled = true;
+      const roleta = document.getElementById('roleta');
+      const nome = document.getElementById('roletaNome');
+      const detalhe = document.getElementById('roletaDetalhe');
+      roleta.style.display = 'block';
+      detalhe.textContent = '';
+      // Só efeito visual: quem decide é o banco, com gerador criptográfico.
+      const giro = setInterval(() => { nome.textContent = inscritos[Math.floor(Math.random() * inscritos.length)].nome; }, 70);
+      try {
+        const [resultado] = await Promise.all([api('/sortear/' + promoAtual.id, { method: 'POST' }), new Promise((ok) => setTimeout(ok, 2500))]);
+        clearInterval(giro);
+        nome.textContent = resultado.nome;
+        detalhe.textContent = `${resultado.cidade || ''} · nº ${resultado.posicao} entre ${resultado.total_inscritos} inscritos`;
+        carregarSorteios();
+      } catch (e) {
+        clearInterval(giro);
+        roleta.style.display = 'none';
+        aviso(e.message, true);
+      } finally { botao.disabled = false; }
+    }
+
+    async function descartar(id) {
+      const motivo = prompt('Por que descartar este sorteado? (ex.: não atendeu, fora da regra)');
+      if (motivo === null) return;
+      try { await api('/sorteios/' + id, { method: 'PATCH', body: JSON.stringify({ situacao: 'descartado', observacao: motivo }) }); carregarSorteios(); }
+      catch (e) { aviso(e.message, true); }
+    }
+
+    async function revalidar(id) {
+      try { await api('/sorteios/' + id, { method: 'PATCH', body: JSON.stringify({ situacao: 'valido', observacao: '' }) }); carregarSorteios(); }
+      catch (e) { aviso(e.message, true); }
+    }
+
+    async function baixarCsv() {
+      try {
+        const r = await fetch(`${API}/inscritos/${promoAtual.id}?formato=csv`, { headers: { Authorization: `Bearer ${localStorage.getItem(CHAVE)}` } });
+        if (!r.ok) throw new Error('Não deu para gerar o CSV.');
+        const url = URL.createObjectURL(await r.blob());
+        const a = Object.assign(document.createElement('a'), { href: url, download: `inscritos-${promoAtual.titulo.replace(/[^\w-]+/g, '-').toLowerCase()}.csv` });
+        a.click();
+        URL.revokeObjectURL(url);
+      } catch (e) { aviso(e.message, true); }
+    }
+
+    // ── telas de abertura ──
+    const FREQ = { uma_vez: 'Uma vez', diaria: 'Diária', sempre: 'Toda abertura' };
+
+    function situacaoAviso(a) {
+      if (!a.ativo) return '<span class="badge">Desligada</span>';
+      const agora = Date.now();
+      if (agora < Date.parse(a.inicio)) return '<span class="badge ambar">Agendada</span>';
+      if (a.fim && agora >= Date.parse(a.fim)) return '<span class="badge vermelho">Terminou</span>';
+      return '<span class="badge verde">No ar</span>';
+    }
+
+    async function carregarAvisos() {
+      try { avisos = await api('/avisos'); } catch (e) { return aviso(e.message, true); }
+      document.getElementById('avisosVazio').style.display = avisos.length ? 'none' : 'block';
+      document.getElementById('tabelaAvisos').innerHTML = avisos.map((a) => `
+        <tr>
+          <td><img class="miniatura vertical" src="${esc(a.imagem_url)}" alt=""></td>
+          <td><b>${esc(a.titulo)}</b><br><small style="color:var(--text-light)">${a.botao_acao === 'nenhum' ? 'Sem botão' : esc(a.botao_rotulo || 'Saiba mais') + (a.botao_acao === 'link' ? ' → link' : ' → promoção')} · prioridade ${a.prioridade}</small></td>
+          <td>${fmt(a.inicio)}<br>${a.fim ? 'até ' + fmt(a.fim) : 'sem fim'}</td>
+          <td>${FREQ[a.frequencia]}</td>
+          <td>${situacaoAviso(a)}</td>
+          <td><div class="actions">
+            <button class="btn-icon" title="Editar" onclick="abrirAviso('${a.id}')"><ion-icon name="create-outline"></ion-icon></button>
+            <button class="btn-icon delete" title="Excluir" onclick="excluirAviso('${a.id}')"><ion-icon name="trash-outline"></ion-icon></button>
+          </div></td>
+        </tr>`).join('');
+    }
+
+    function ajustarAcao() {
+      const acao = document.getElementById('formAviso').botao_acao.value;
+      document.getElementById('campoRotulo').style.display = acao === 'nenhum' ? 'none' : '';
+      document.getElementById('campoPromocao').style.display = acao === 'promocao' ? '' : 'none';
+      document.getElementById('campoLink').style.display = acao === 'link' ? '' : 'none';
+    }
+
+    function abrirAviso(id) {
+      const form = document.getElementById('formAviso');
+      form.reset();
+      const a = avisos.find((x) => x.id === id);
+      document.getElementById('tituloModalAviso').textContent = a ? 'Editar tela de abertura' : 'Nova tela de abertura';
+      form.promocao_id.innerHTML = '<option value="">Escolha...</option>' + promocoes.map((p) => `<option value="${p.id}">${esc(p.titulo)}${p.publicada ? '' : ' (rascunho)'}</option>`).join('');
+      form.id.value = a?.id || '';
+      for (const c of ['titulo', 'imagem_url', 'botao_rotulo', 'link_url']) form[c].value = a?.[c] || '';
+      form.botao_acao.value = a?.botao_acao || 'nenhum';
+      form.promocao_id.value = a?.promocao_id || '';
+      form.frequencia.value = a?.frequencia || 'uma_vez';
+      form.prioridade.value = a?.prioridade ?? 0;
+      form.inicio.value = paraLocal(a?.inicio || new Date().toISOString());
+      form.fim.value = paraLocal(a?.fim);
+      form.ativo.checked = !!a?.ativo;
+      mostrarPrevia(form, a?.imagem_url);
+      ajustarAcao();
+      abrirModal('modalAviso');
+    }
+
+    async function salvarAviso(ev) {
+      ev.preventDefault();
+      const f = ev.target;
+      if (!f.imagem_url.value) return aviso('Envie a imagem da tela.', true);
+      if (f.botao_acao.value === 'promocao' && !f.promocao_id.value) return aviso('Escolha a promoção do botão.', true);
+      if (f.botao_acao.value === 'link' && !f.link_url.value) return aviso('Coloque o link do botão.', true);
+      if (f.fim.value && f.fim.value <= f.inicio.value) return aviso('O fim precisa ser depois do início.', true);
+      const acao = f.botao_acao.value;
+      const dados = {
+        id: f.id.value || undefined,
+        titulo: f.titulo.value.trim(), imagem_url: f.imagem_url.value, botao_acao: acao,
+        botao_rotulo: acao === 'nenhum' ? null : f.botao_rotulo.value.trim(),
+        promocao_id: acao === 'promocao' ? f.promocao_id.value : null,
+        link_url: acao === 'link' ? f.link_url.value.trim() : null,
+        frequencia: f.frequencia.value, prioridade: Number(f.prioridade.value || 0),
+        inicio: paraIso(f.inicio.value), fim: paraIso(f.fim.value), ativo: f.ativo.checked,
+      };
+      const botao = document.getElementById('botaoSalvarAviso');
+      botao.disabled = true;
+      try {
+        await api('/avisos', { method: 'POST', body: JSON.stringify(dados) });
+        fecharModal('modalAviso');
+        aviso('Tela de abertura salva.');
+        carregarAvisos();
+      } catch (e) { aviso(e.message, true); } finally { botao.disabled = false; }
+    }
+
+    async function excluirAviso(id) {
+      const a = avisos.find((x) => x.id === id);
+      if (!confirm(`Excluir a tela "${a?.titulo}"?`)) return;
+      try { await api('/avisos/' + id, { method: 'DELETE' }); aviso('Tela excluída.'); carregarAvisos(); }
+      catch (e) { aviso(e.message, true); }
+    }
+
+    window.onload = () => { if (localStorage.getItem(CHAVE)) entrar(); };
+  </script>
+</body>
+</html>

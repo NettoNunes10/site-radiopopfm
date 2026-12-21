@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Promoções · Pop FM Brasil</title>
+<meta name="description" content="Promoções da Pop FM 107,9. Cadastre-se e participe.">
+<meta property="og:title" content="Promoções da Pop FM">
+<meta property="og:description" content="Cadastre-se e participe das promoções da Pop FM 107,9.">
+<meta property="og:image" content="https://radiopopfmbrasil.com/public/og-image.jpg">
+<link rel="icon" type="image/png" href="/public/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=K2D:wght@700;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root { --ink: #14121A; --ink-deep: #0F0D14; --panel: #1D1926; --line: rgba(246,243,236,.08); --cream: #F6F3EC; --cream-soft: rgba(246,243,236,.7); --cream-dim: rgba(246,243,236,.45); --yellow: #EFC20C; --purple: #7B2FBE; --red: #E23A3A; --green: #25D366; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--ink); color: var(--cream-soft); font-family: 'Inter', sans-serif; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 20px 80px; }
+  a { color: var(--yellow); }
+  .voltar { display: block; width: fit-content; margin-bottom: 28px; font-weight: 600; text-decoration: none; }
+  .tag { display: inline-block; background: var(--purple); color: var(--cream); font-weight: 700; font-size: 12px; letter-spacing: .1em; text-transform: uppercase; padding: 5px 10px; border-radius: 4px; box-shadow: 3px 3px 0 var(--yellow); transform: rotate(-1.5deg); }
+  h1, h2, h3 { font-family: 'K2D', sans-serif; font-weight: 800; color: var(--cream); line-height: 1.15; margin: 0; }
+  h1 { font-size: clamp(34px, 8vw, 52px); text-transform: uppercase; margin: 16px 0 6px; }
+  h1 span { color: var(--yellow); }
+  h2 { font-size: 26px; }
+  h3 { font-size: 20px; }
+  .sub { margin: 0 0 28px; }
+
+  .conta { background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: 20px; margin-bottom: 28px; }
+  .conta-linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .form { display: grid; gap: 14px; margin-top: 14px; }
+  .form label { display: grid; gap: 6px; font-size: 13px; font-weight: 600; color: var(--cream-soft); }
+  .form input[type=text], .form input[type=email], .form input[type=tel] { width: 100%; font: inherit; font-size: 16px; color: var(--cream); background: var(--ink); border: 1.5px solid var(--line); border-radius: 12px; padding: 12px 14px; outline: none; }
+  .form input:focus { border-color: var(--yellow); }
+  .codigo { letter-spacing: .5em; text-align: center; font-weight: 700; font-size: 22px !important; }
+  .marcar { display: flex !important; grid-template-columns: none; align-items: flex-start; gap: 10px !important; font-weight: 400 !important; }
+  .marcar input { margin-top: 4px; width: 18px; height: 18px; accent-color: var(--yellow); flex-shrink: 0; }
+
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 700; font-size: 15px; border: 1.5px solid transparent; border-radius: 999px; padding: 13px 22px; cursor: pointer; text-decoration: none; background: var(--yellow); color: var(--ink); }
+  .btn:disabled { opacity: .5; cursor: not-allowed; }
+  .btn--roxo { background: var(--purple); color: var(--cream); }
+  .btn--contorno { background: transparent; color: var(--cream); border-color: var(--line); }
+  .btn--perigo { background: transparent; color: var(--red); border-color: var(--red); }
+  .btn--pequeno { padding: 8px 14px; font-size: 13px; }
+  .link { background: none; border: none; color: var(--cream-soft); text-decoration: underline; cursor: pointer; font: inherit; font-size: 14px; padding: 4px 0; }
+  .erro { color: var(--red); font-size: 14px; font-weight: 600; margin: 0; }
+  .ok { color: var(--green); font-size: 14px; font-weight: 600; margin: 0; }
+
+  .promo { background: var(--panel); border: 1px solid var(--line); border-radius: 24px; overflow: hidden; margin-bottom: 20px; scroll-margin-top: 20px; }
+  .promo img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: var(--ink-deep); }
+  .promo-corpo { padding: 22px; display: grid; gap: 12px; }
+  .selo { justify-self: start; font-size: 11px; font-weight: 700; letter-spacing: .08em; padding: 4px 9px; border-radius: 6px; background: var(--yellow); color: var(--ink); text-transform: uppercase; }
+  .selo--roxo { background: var(--purple); color: var(--cream); }
+  .selo--apagado { background: var(--line); color: var(--cream-soft); }
+  .premio { color: var(--yellow); font-weight: 700; margin: 0; }
+  .datas { display: grid; gap: 4px; font-size: 14px; background: var(--ink); border-radius: 14px; padding: 12px 14px; }
+  .datas b { color: var(--cream); font-weight: 600; }
+  .descricao { white-space: pre-line; margin: 0; }
+  details { border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; font-family: 'K2D', sans-serif; font-weight: 700; color: var(--cream); font-size: 17px; }
+  details p { white-space: pre-line; font-size: 14px; }
+  .resultado { background: var(--yellow); color: var(--ink); border-radius: 16px; padding: 14px 16px; font-weight: 700; }
+  .resultado small { display: block; font-size: 11px; letter-spacing: .1em; color: var(--purple); }
+  .lojas { display: flex; gap: 10px; flex-wrap: wrap; }
+  .isencao { font-size: 12px; color: var(--cream-dim); margin: 0; }
+  .vazio { text-align: center; padding: 32px 20px; background: var(--panel); border-radius: 20px; border: 1px solid var(--line); }
+  .zona { border-top: 1px solid var(--line); margin-top: 18px; padding-top: 16px; display: grid; gap: 10px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main>
+  <a class="voltar" href="/">← Voltar para o site</a>
+  <div class="tag">Só para quem ouve</div>
+  <h1>Promoções <span>Pop</span></h1>
+  <p class="sub">Faça seu cadastro uma vez e participe das promoções da Pop FM 107,9. Só nome, cidade e telefone.</p>
+
+  <section class="conta" id="conta" aria-live="polite">
+    <!-- Sem cadastro, ou editando -->
+    <form class="form" id="formCadastro" hidden>
+      <h3 id="tituloCadastro">Faça seu cadastro</h3>
+      <p style="margin:0;font-size:14px">Precisamos destes dados para falar com você se for sorteado. Eles não são vendidos nem passados para ninguém.</p>
+      <label>Nome completo<input type="text" name="nome" autocomplete="name" required></label>
+      <label>Telefone (WhatsApp)<input type="tel" name="whatsapp" autocomplete="tel" required placeholder="(14) 99999-9999"></label>
+      <label>Cidade<input type="text" name="cidade" autocomplete="address-level2" required></label>
+      <label class="marcar" id="linhaTermos"><input type="checkbox" name="termos"> <span>Li e aceito a <a href="/privacidade/" target="_blank">política de privacidade</a>.</span></label>
+      <p class="erro" hidden></p>
+      <button class="btn" type="submit">Salvar</button>
+      <button class="link" type="button" id="cancelarEdicao" hidden>Cancelar</button>
+    </form>
+
+    <!-- Com cadastro -->
+    <div id="contaDentro" hidden>
+      <div class="conta-linha">
+        <div><h3 id="ola"></h3><div style="font-size:14px" id="resumoConta"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn--contorno btn--pequeno" id="editar">Editar dados</button>
+        </div>
+      </div>
+      <details class="zona" style="border:none;padding:0;margin-top:14px">
+        <summary style="font-size:14px;font-family:Inter;font-weight:600;color:var(--cream-dim)">Apagar meu cadastro</summary>
+        <p style="font-size:14px">Seus dados e suas inscrições em promoções serão apagados para sempre. Isso não pode ser desfeito.</p>
+        <p class="erro" id="erroApagar" hidden></p>
+        <button class="btn btn--perigo btn--pequeno" id="apagar">Apagar meu cadastro</button>
+      </details>
+    </div>
+  </section>
+
+  <div id="lista"><p>Carregando promoções...</p></div>
+</main>
+
+<script type="module">
+  import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+  const SUPABASE_URL = 'https://uvesuhizitwlkbizjxlc.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2ZXN1aGl6aXR3bGtiaXpqeGxjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwOTAwNzksImV4cCI6MjA5MDY2NjA3OX0.MPmV_TuX3z_i0_91VNRUwSMVeGBqDzGXNwMMeFOhF9w';
+  const LOJA_APPLE = 'https://apps.apple.com/br/app/pop-fm-107-9/id6827712163';
+  // Enquanto o app do Android está em teste fechado, o caminho é a página de testadores.
+  const LOJA_GOOGLE = '/teste-android/';
+  const DIAS_ENCERRADAS = 45;
+
+  const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  const $ = (id) => document.getElementById(id);
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (iso) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
+  const digitos = (s) => s.replace(/\D/g, '');
+  const mascaraFone = (s) => { const d = digitos(s).slice(0, 11); if (d.length <= 2) return d ? `(${d}` : ''; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; };
+  function erro(form, texto) { const p = form.querySelector('.erro'); p.textContent = texto || ''; p.hidden = !texto; }
+
+  let sessao = null;
+  let perfil = null;
+  let inscritas = new Set();
+  let promocoes = [];
+  let falhou = false;
+
+  const MENSAGENS = {
+    ja_inscrito: 'Você já está participando.', sem_login: 'Faça seu cadastro para participar.', sem_cadastro: 'Faça seu cadastro para participar.',
+    nao_encontrada: 'Esta promoção não está mais disponível.', nao_comecou: 'As inscrições ainda não começaram.', encerrada: 'As inscrições já foram encerradas.',
+    so_no_app: 'Esta promoção é exclusiva do app.', idade: 'Marque a caixinha confirmando a idade mínima.', origem_invalida: 'Não foi possível confirmar.',
+  };
+
+  // ── conta ──
+  async function atualizarConta() {
+    const { data } = await sb.auth.getSession();
+    sessao = data.session;
+    perfil = null;
+    inscritas = new Set();
+    if (sessao) {
+      const r = await sb.from('perfis').select('*').eq('id', sessao.user.id).maybeSingle();
+      perfil = r.data;
+      const i = await sb.from('inscricoes').select('promocao_id').eq('usuario_id', sessao.user.id);
+      inscritas = new Set((i.data || []).map((l) => l.promocao_id));
+    }
+    desenharConta();
+    desenharPromocoes();
+  }
+
+  function desenharConta(editando = false) {
+    $('formCadastro').hidden = !!perfil && !editando;
+    $('contaDentro').hidden = !perfil || editando;
+    if (sessao && perfil) {
+      $('ola').textContent = `Olá, ${perfil.nome.split(' ')[0]}!`;
+      $('resumoConta').textContent = `${mascaraFone(perfil.whatsapp)} · ${perfil.cidade}`;
+    }
+    const f = $('formCadastro');
+    $('tituloCadastro').textContent = editando ? 'Editar dados' : 'Faça seu cadastro';
+    $('linhaTermos').hidden = editando;
+    $('cancelarEdicao').hidden = !editando;
+    if (editando) {
+      f.nome.value = perfil.nome; f.whatsapp.value = mascaraFone(perfil.whatsapp); f.cidade.value = perfil.cidade;
+    }
+  }
+
+  const fc = $('formCadastro');
+  fc.whatsapp.addEventListener('input', (e) => (e.target.value = mascaraFone(e.target.value)));
+  $('cancelarEdicao').addEventListener('click', () => desenharConta(false));
+  $('editar').addEventListener('click', () => desenharConta(true));
+
+  fc.addEventListener('submit', async (ev) => {
+    ev.preventDefault();
+    const f = ev.target, editando = !!perfil;
+    if (f.nome.value.trim().split(/\s+/).length < 2) return erro(f, 'Digite seu nome e sobrenome.');
+    if (digitos(f.whatsapp.value).length < 10) return erro(f, 'Digite o telefone com DDD.');
+    if (f.cidade.value.trim().length < 2) return erro(f, 'Digite sua cidade.');
+    if (!editando && !f.termos.checked) return erro(f, 'Para participar, é preciso aceitar a política de privacidade.');
+    const dados = { nome: f.nome.value.trim().replace(/\s+/g, ' '), whatsapp: digitos(f.whatsapp.value), cidade: f.cidade.value.trim() };
+    erro(f);
+    // Sem e-mail: a primeira vez cria uma conta anônima, que fica salva neste navegador.
+    if (!sessao) {
+      const r = await sb.auth.signInAnonymously();
+      if (r.error) return erro(f, 'Não deu para salvar agora. Tente de novo em instantes.');
+      sessao = r.data.session;
+    }
+    const { error } = editando
+      ? await sb.from('perfis').update(dados).eq('id', sessao.user.id)
+      : await sb.from('perfis').insert({ id: sessao.user.id, ...dados });
+    if (error) return erro(f, 'Não deu para salvar. Confira os dados e tente de novo.');
+    await atualizarConta();
+  });
+
+
+  $('apagar').addEventListener('click', async () => {
+    if (!confirm('Apagar seu cadastro?\n\nSeus dados e inscrições serão apagados para sempre.')) return;
+    const p = $('erroApagar'); p.hidden = true;
+    const r = await fetch('/api/conta', { method: 'DELETE', headers: { Authorization: `Bearer ${sessao.access_token}` } });
+    if (!r.ok) { p.textContent = 'Não deu para apagar agora. Tente de novo mais tarde.'; p.hidden = false; return; }
+    await sb.auth.signOut({ scope: 'local' });
+    alert('Seu cadastro foi apagado.');
+    await atualizarConta();
+  });
+
+  // ── promoções ──
+  function situacao(p) { const a = Date.now(); return a < Date.parse(p.inicio) ? 'em_breve' : a >= Date.parse(p.fim) ? 'encerrada' : 'aberta'; }
+
+  function botaoPromo(p) {
+    const s = situacao(p);
+    if (s === 'encerrada') return p.resultado ? `<div class="resultado"><small>RESULTADO</small>${esc(p.resultado)}</div>` : '<button class="btn" disabled>Inscrições encerradas</button>';
+    if (s === 'em_breve') return `<button class="btn" disabled>Começa ${fmt(p.inicio)}</button>`;
+    if (p.exclusiva_app) return `<p style="margin:0">Esta promoção é <b style="color:var(--cream)">exclusiva do app</b>. Baixe e participe por lá:</p>
+      <div class="lojas"><a class="btn btn--roxo" href="${LOJA_GOOGLE}" target="_blank" rel="noopener">Google Play</a><a class="btn btn--roxo" href="${LOJA_APPLE}" target="_blank" rel="noopener">App Store</a></div>`;
+    if (inscritas.has(p.id)) return '<p class="ok">✓ Você está participando</p>';
+    const idade = p.idade_minima > 0 && perfil
+      ? `<label class="marcar" style="font-size:14px"><input type="checkbox" data-idade> Tenho ${p.idade_minima} anos ou mais.</label>`
+      : '';
+    return `${idade}<button class="btn" data-participar="${p.id}">${perfil ? 'Quero participar' : 'Fazer cadastro para participar'}</button><p class="erro" hidden></p>`;
+  }
+
+  function desenharPromocoes() {
+    if (falhou) return;
+    const abertas = promocoes.filter((p) => situacao(p) !== 'encerrada');
+    const encerradas = promocoes.filter((p) => situacao(p) === 'encerrada').reverse();
+    const cartao = (p) => {
+      const s = situacao(p);
+      return `<article class="promo" id="p-${p.id}">
+        ${p.imagem_url ? `<img src="${esc(p.imagem_url)}" alt="">` : ''}
+        <div class="promo-corpo">
+          ${p.exclusiva_app ? '<span class="selo selo--roxo">Exclusiva do app ✦</span>' : s === 'encerrada' ? '<span class="selo selo--apagado">Encerrada</span>' : '<span class="selo">No ar</span>'}
+          <h2>${esc(p.titulo)}</h2>
+          ${p.premio ? `<p class="premio">🎁 ${esc(p.premio)}</p>` : ''}
+          <div class="datas"><span>Inscrições: <b>${fmt(p.inicio)} até ${fmt(p.fim)}</b></span>${p.sorteio_em ? `<span>Sorteio: <b>${fmt(p.sorteio_em)}</b></span>` : ''}${p.idade_minima ? `<span>Idade mínima: <b>${p.idade_minima} anos</b></span>` : ''}</div>
+          ${p.descricao ? `<p class="descricao">${esc(p.descricao)}</p>` : ''}
+          ${botaoPromo(p)}
+          <details><summary>Regulamento</summary><p>${esc(p.regulamento || 'O regulamento completo será publicado em breve.')}</p></details>
+          <p class="isencao">Promoção realizada exclusivamente pela Pop FM Brasil. A Apple e o Google não patrocinam, não organizam e não têm nenhuma ligação com esta promoção.</p>
+        </div>
+      </article>`;
+    };
+    $('lista').innerHTML =
+      (abertas.length ? abertas.map(cartao).join('') : '<div class="vazio"><h3>Nenhuma promoção no ar agora</h3><p>Fique ligado na Pop FM: quando sair uma promoção nova, ela aparece aqui.</p></div>') +
+      (encerradas.length ? '<h3 style="margin:32px 0 14px;font-size:14px;letter-spacing:.1em;color:var(--cream-dim)">ENCERRADAS</h3>' + encerradas.map(cartao).join('') : '');
+  }
+
+  $('lista').addEventListener('click', async (ev) => {
+    const botao = ev.target.closest('[data-participar]');
+    if (!botao) return;
+    if (!perfil) { $('conta').scrollIntoView({ behavior: 'smooth' }); fc.nome.focus(); return; }
+    const msg = botao.nextElementSibling;
+    const caixaIdade = botao.parentElement.querySelector('[data-idade]');
+    if (caixaIdade && !caixaIdade.checked) { msg.textContent = MENSAGENS.idade; msg.hidden = false; return; }
+    botao.disabled = true; msg.hidden = true;
+    const { data, error } = await sb.rpc('participar', {
+      p_promocao: botao.dataset.participar, p_origem: 'site', p_plataforma: 'web', p_declara_idade: !!caixaIdade?.checked,
+    });
+    botao.disabled = false;
+    if (!error && (data === 'ok' || data === 'ja_inscrito')) { inscritas.add(botao.dataset.participar); desenharPromocoes(); return; }
+    msg.textContent = error ? 'Não deu para confirmar agora. Tente de novo.' : (MENSAGENS[data] || 'Não foi possível participar.');
+    msg.hidden = false;
+  });
+
+  async function carregarPromocoes() {
+    const corte = new Date(Date.now() - DIAS_ENCERRADAS * 86400000).toISOString();
+    const { data, error } = await sb.from('promocoes').select('*').gt('fim', corte).order('fim', { ascending: true });
+    if (error) { falhou = true; $('lista').innerHTML = '<div class="vazio">Não deu para carregar as promoções. Tente de novo mais tarde.</div>'; return; }
+    promocoes = data;
+  }
+
+  await carregarPromocoes();
+  await atualizarConta();
+  const alvo = new URLSearchParams(location.search).get('id');
+  if (alvo) document.getElementById('p-' + alvo)?.scrollIntoView();
+  if (location.hash === '#conta') $('conta').scrollIntoView();
+</script>
+</body>
+</html>
