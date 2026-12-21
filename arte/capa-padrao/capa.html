@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<!-- Capa de standby do player (site e app): apps/site/public/capa-padrao.jpg.
+     Gerada por render.mjs a partir deste arquivo. Cores e fontes do site (apps/site/styles.css);
+     letras da logo recortadas em videos/loops-evento/assets/logo. -->
+<link href="https://fonts.googleapis.com/css2?family=K2D:wght@800&display=block" rel="stylesheet">
+<style>
+  :root {
+    --ink: #14121A;
+    --ink-deep: #0F0D14;
+    --cream: #F6F3EC;
+    --yellow: #EFC20C;
+    --purple: #7B2FBE;
+    --purple-logo: #470084;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 800px; height: 800px; overflow: hidden; background: var(--ink-deep); }
+
+  .capa {
+    position: relative;
+    width: 800px;
+    height: 800px;
+    overflow: hidden;
+    background:
+      radial-gradient(56% 46% at 50% 44%, rgba(123, 47, 190, .55), rgba(123, 47, 190, 0) 100%),
+      radial-gradient(90% 70% at 50% 110%, rgba(71, 0, 132, .45), rgba(71, 0, 132, 0) 70%),
+      linear-gradient(160deg, #211D2B, var(--ink-deep));
+  }
+
+  /* Granulado, o mesmo ruído do site. */
+  .grao {
+    position: absolute;
+    inset: 0;
+    opacity: .09;
+    mix-blend-mode: overlay;
+  }
+
+  /* Anéis de "onda de rádio" saindo da logo. */
+  .aneis { position: absolute; inset: 0; }
+
+  /* Logo em coordenadas da arte original (1080 px de largura), reduzida para caber. */
+  .logo {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 1080px;
+    height: 1080px;
+    transform-origin: 0 0;
+    filter: drop-shadow(0 28px 34px rgba(10, 6, 18, .55));
+  }
+  .logo img, .barra { position: absolute; }
+  .barra {
+    border-radius: 13px;
+    background: linear-gradient(180deg, var(--cream), #CDBFE4);
+  }
+
+  .selo {
+    position: absolute;
+    left: 50%;
+    top: 612px;
+    transform: translateX(-50%) rotate(-3deg);
+    padding: 10px 30px 12px;
+    background: var(--yellow);
+    color: var(--ink);
+    font: 800 68px/1 'K2D', sans-serif;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    box-shadow: 9px 9px 0 var(--purple);
+  }
+
+  .estrela {
+    position: absolute;
+    line-height: 1;
+    font-family: 'K2D', sans-serif;
+  }
+</style>
+</head>
+<body>
+<div class="capa">
+  <svg class="aneis" viewBox="0 0 800 800" aria-hidden="true">
+    <g fill="none" stroke="#F6F3EC">
+      <circle cx="400" cy="372" r="330" stroke-opacity=".07" stroke-width="2"/>
+      <circle cx="400" cy="372" r="410" stroke-opacity=".05" stroke-width="2"/>
+      <circle cx="400" cy="372" r="490" stroke-opacity=".035" stroke-width="2"/>
+    </g>
+  </svg>
+
+  <div class="logo" id="logo"></div>
+
+  <div class="selo">107,9 FM</div>
+
+  <span class="estrela" style="left: 92px; top: 96px; font-size: 46px; color: var(--yellow);">✦</span>
+  <span class="estrela" style="right: 86px; top: 560px; font-size: 30px; color: var(--cream); opacity: .85;">✦</span>
+
+  <svg class="grao" viewBox="0 0 800 800" aria-hidden="true">
+    <filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7"/></filter>
+    <rect width="800" height="800" filter="url(#n)"/>
+  </svg>
+</div>
+
+<script>
+  const BASE = '../../videos/loops-evento/assets/logo/';
+  window.pronto = (async () => {
+    const dados = await fetch(BASE + 'logo.json').then((r) => r.json());
+    const logo = document.getElementById('logo');
+
+    for (const b of dados.bars) {
+      const el = document.createElement('div');
+      el.className = 'barra';
+      Object.assign(el.style, {
+        left: `${b.cx - b.w / 2}px`,
+        top: `${b.top}px`,
+        width: `${b.w}px`,
+        height: `${b.bottom - b.top}px`,
+      });
+      logo.append(el);
+    }
+    for (const [nome, l] of Object.entries(dados.letters)) {
+      const img = new Image();
+      img.src = `${BASE}${nome}.png`;
+      Object.assign(img.style, { left: `${l.x}px`, top: `${l.y}px`, width: `${l.w}px`, height: `${l.h}px` });
+      logo.append(img);
+      await img.decode();
+    }
+
+    // Caixa da logo (barras + letras) na arte original.
+    const x0 = 53, x1 = 1027, y0 = 315, y1 = 1036;
+    const largura = 580;
+    const s = largura / (x1 - x0);
+    const left = (800 - largura) / 2 - x0 * s;
+    const top = 128 - y0 * s;
+    logo.style.transform = `translate(${left}px, ${top}px) scale(${s})`;
+
+    await document.fonts.ready;
+  })();
+</script>
+</body>
+</html>

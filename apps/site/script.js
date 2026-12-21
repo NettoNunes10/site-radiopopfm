@@ -38,7 +38,7 @@ const STREAM_URLS = [
 const STREAM_PRAZO_MS = 12000;
 const SUPABASE_URL = 'https://uvesuhizitwlkbizjxlc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2ZXN1aGl6aXR3bGtiaXpqeGxjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwOTAwNzksImV4cCI6MjA5MDY2NjA3OX0.MPmV_TuX3z_i0_91VNRUwSMVeGBqDzGXNwMMeFOhF9w';
-const CAPA_PADRAO = 'public/capa-padrao.jpg';
+const CAPA_PADRAO = 'public/capa-padrao.jpg?v=2'; // ?v= muda a cada arte nova, para o navegador não mostrar a antiga do cache
 const CAPA_API = '/api/capa';
 const NOW_PLAYING_INTERVALO = 10000;
 
