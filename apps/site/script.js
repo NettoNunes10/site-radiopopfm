@@ -27,7 +27,15 @@ const GRADE_DOMINGO = [
   { n: 'Programação musical', h: '00h – 24h', ini: 0, fim: 24 },
 ];
 
-const STREAM_URL = 'https://sonicpanel.oficialserver.com/8134/stream';
+// Endereços do stream em ordem de preferência; se um falhar, o player passa para o seguinte.
+// A porta 443 vem primeiro porque o painel renova o certificado dela sozinho; o da 8134
+// já venceu sem ser recarregado (20/12/2026). Endereço http não entra: numa página https
+// o navegador o troca por https ou o bloqueia.
+const STREAM_URLS = [
+  'https://sonicpanel.oficialserver.com/8134/stream',
+  'https://sonicpanel.oficialserver.com:8134/stream',
+];
+const STREAM_PRAZO_MS = 12000;
 const SUPABASE_URL = 'https://uvesuhizitwlkbizjxlc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2ZXN1aGl6aXR3bGtiaXpqeGxjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwOTAwNzksImV4cCI6MjA5MDY2NjA3OX0.MPmV_TuX3z_i0_91VNRUwSMVeGBqDzGXNwMMeFOhF9w';
 const CAPA_PADRAO = 'public/capa-padrao.jpg';
@@ -317,19 +325,17 @@ function initPlayer() {
 
   const definirCarregando = (estado) => play.classList.toggle('player__play--carregando', estado);
 
-  // Ao pausar, o stream é desconectado; ao voltar, reconecta no ao vivo em vez de tocar o atraso do buffer.
-  const tocar = () => {
-    audio.src = STREAM_URL;
-    definirTocando(true);
-    definirCarregando(true);
-    audio.play().catch((e) => {
-      console.error('Erro ao iniciar o áudio:', e);
-      definirTocando(false);
-      definirCarregando(false);
-    });
+  // Endereço do stream em uso (posição em STREAM_URLS) e prazo para ele começar a tocar.
+  let fonte = 0;
+  let prazoFonte = null;
+
+  const limparPrazo = () => {
+    clearTimeout(prazoFonte);
+    prazoFonte = null;
   };
 
   const parar = () => {
+    limparPrazo();
     audio.pause();
     audio.removeAttribute('src');
     audio.load();
@@ -337,9 +343,45 @@ function initPlayer() {
     definirCarregando(false);
   };
 
-  audio.addEventListener('playing', () => definirCarregando(false));
+  // Passa para o próximo endereço da lista; sem mais nenhum, para o player.
+  const proximaFonte = (motivo) => {
+    if (!tocando) return;
+    console.warn(`Stream ${STREAM_URLS[fonte]} falhou (${motivo}).`);
+    if (fonte + 1 < STREAM_URLS.length) conectar(fonte + 1);
+    else parar();
+  };
+
+  const conectar = (i) => {
+    fonte = i;
+    limparPrazo();
+    prazoFonte = setTimeout(() => proximaFonte('demorou para tocar'), STREAM_PRAZO_MS);
+    audio.src = STREAM_URLS[i];
+    audio.play().catch((e) => {
+      // AbortError: a fonte foi trocada ou o player parado antes de começar; quem trocou já cuida do resto.
+      if (e.name === 'AbortError' || fonte !== i) return;
+      if (e.name === 'NotAllowedError') {
+        console.error('O navegador bloqueou o áudio:', e);
+        parar();
+        return;
+      }
+      proximaFonte(e.name);
+    });
+  };
+
+  // Ao pausar, o stream é desconectado; ao voltar, reconecta no ao vivo em vez de tocar o atraso do buffer.
+  // Sempre começa pelo endereço principal.
+  const tocar = () => {
+    definirTocando(true);
+    definirCarregando(true);
+    conectar(0);
+  };
+
+  audio.addEventListener('playing', () => {
+    limparPrazo();
+    definirCarregando(false);
+  });
   audio.addEventListener('waiting', () => { if (tocando) definirCarregando(true); });
-  audio.addEventListener('error', () => { if (tocando && audio.src) parar(); });
+  audio.addEventListener('error', () => { if (tocando && audio.src) proximaFonte(`erro ${audio.error?.code}`); });
 
   const abrirVolume = (aberto) => {
     pop.classList.toggle('volume-pop--aberto', aberto);
