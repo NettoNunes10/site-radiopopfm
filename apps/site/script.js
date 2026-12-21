@@ -27,7 +27,7 @@ const GRADE_DOMINGO = [
   { n: 'Programação musical', h: '00h – 24h', ini: 0, fim: 24 },
 ];
 
-const STREAM_URL = 'https://sonicpanel.oficialserver.com:8134/stream';
+const STREAM_URL = 'https://sonicpanel.oficialserver.com/8134/stream';
 const SUPABASE_URL = 'https://uvesuhizitwlkbizjxlc.supabase.co';
 const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV2ZXN1aGl6aXR3bGtiaXpqeGxjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzUwOTAwNzksImV4cCI6MjA5MDY2NjA3OX0.MPmV_TuX3z_i0_91VNRUwSMVeGBqDzGXNwMMeFOhF9w';
 const CAPA_PADRAO = 'public/capa-padrao.jpg';
